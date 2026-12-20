@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Reporting quotidien</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --accent: #2563eb;
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+      --border: #e5e7eb;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 16px 14px 40px;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .container {
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+    }
+    h1 { font-size: 1.35rem; margin: 0 0 12px; text-align: center; }
+    .notice {
+      display: none;
+      background: var(--warn-bg);
+      color: #92400e;
+      border: 1px solid #fde68a;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.82rem;
+      margin-bottom: 12px;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .stat-card {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 10px 8px;
+      border: 1px solid var(--border);
+      text-align: center;
+    }
+    .stat-label { font-size: 0.72rem; color: var(--muted); }
+    .stat-value { font-size: 1.2rem; font-weight: 700; margin-top: 2px; }
+    .stat-value.warn { color: var(--warn); }
+
+    .card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 16px;
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-top: 12px;
+      color: #374151;
+    }
+    .grid-2 label { margin-top: 0; }
+    .card > label:first-of-type { margin-top: 0; }
+    input[type="date"],
+    input[type="number"],
+    input[type="text"],
+    select,
+    textarea {
+      width: 100%;
+      height: 46px;
+      padding: 0 12px;
+      margin-top: 5px;
+      font-size: 16px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+      color: var(--text);
+      line-height: 46px;
+    }
+    textarea {
+      height: auto;
+      min-height: 68px;
+      padding: 10px 12px;
+      line-height: 1.35;
+      resize: vertical;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+      align-items: end;
+    }
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 14px;
+      padding: 10px 12px;
+      background: #f9fafb;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    .checkbox-row input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      margin: 0;
+      accent-color: var(--warn);
+    }
+    .checkbox-row label {
+      margin: 0;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+    }
+    #justifBlock {
+      display: none;
+      margin-top: 10px;
+      padding: 10px 12px;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 10px;
+    }
+    #justifBlock label { margin-top: 0; color: #92400e; }
+
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 16px;
+    }
+    button {
+      min-height: 48px;
+      border: none;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-secondary { background: #e5e7eb; color: var(--text); }
+
+    .list-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin: 18px 0 10px;
+    }
+    .entry {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+    .entry.is-offhours {
+      border-left: 4px solid var(--warn);
+    }
+    .entry-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .entry-date { font-weight: 700; font-size: 0.95rem; }
+    .entry-hours { font-weight: 700; font-size: 1rem; color: var(--accent); }
+    .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 4px; }
+    .badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+    .badge-surcharge { background: var(--danger-bg); color: var(--danger); }
+    .badge-standard { background: #dbeafe; color: #1d4ed8; }
+    .badge-dense { background: var(--warn-bg); color: var(--warn); }
+    .badge-legere { background: #dcfce7; color: #15803d; }
+    .badge-repos { background: #f3f4f6; color: #4b5563; }
+    .badge-offhours { background: var(--warn-bg); color: #92400e; border: 1px solid #fde68a; }
+    .entry-focus { font-size: 0.88rem; color: #374151; margin-top: 4px; }
+    .entry-justif {
+      font-size: 0.82rem;
+      color: #92400e;
+      background: #fffbeb;
+      padding: 6px 8px;
+      border-radius: 6px;
+      margin-top: 6px;
+    }
+    .entry-del {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 0.8rem;
+      min-height: auto;
+      padding: 8px 0 0;
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Reporting quotidien</h1>
+    <div id="storageNotice" class="notice">
+      Mode fichier local : la mémoire du navigateur est restreinte par Android. Utilise <strong>Export CSV</strong> pour sauvegarder tes ajouts.
+    </div>
+
+    <div class="stats">
+      <div class="stat-card">
+        <div class="stat-label">Total heures</div>
+        <div class="stat-value" id="totalHours">0 h</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Moyenne / j</div>
+        <div class="stat-value" id="avgHours">0 h</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Hors horaires</div>
+        <div class="stat-value warn" id="offHoursCount">0</div>
+      </div>
+    </div>
+
+    <form id="form" class="card">
+      <label>Date
+        <input type="date" id="date" required />
+      </label>
+      <div class="grid-2">
+        <label>Heures
+          <input type="number" step="0.5" min="0" id="hours" placeholder="Ex. 8.5" required />
+        </label>
+        <label>Charge
+          <select id="load">
+            <option value="Surcharge">Surcharge</option>
+            <option value="Dense">Dense</option>
+            <option value="Standard">Standard</option>
+            <option value="Légère">Légère</option>
+            <option value="Repos">Repos (RH)</option>
+          </select>
+        </label>
+      </div>
+      <label>Contexte / motif
+        <input type="text" id="focus" placeholder="Ex. Couverture arrêt, réunion, terrain..." />
+      </label>
+
+      <div class="checkbox-row">
+        <input type="checkbox" id="offHours" />
+        <label for="offHours">Hors horaires (après 19h30, mercredi ou dimanche)</label>
+      </div>
+
+      <div id="justifBlock">
+        <label>Justification obligatoire (créneau + motif)
+          <textarea id="justification" placeholder="Ex. 20h–22h de chez moi suite à couverture d'arrêt..."></textarea>
+        </label>
+      </div>
+
+      <div class="actions">
+        <button type="submit" class="btn-primary">Enregistrer</button>
+        <button type="button" id="exportCsv" class="btn-secondary">Export CSV</button>
+      </div>
+    </form>
+
+    <div class="list-title">Historique</div>
+    <div id="entries"></div>
+  </div>
+
+  <script>
+    const KEY = "daily_work_reporting_v4";
+
+    const initialData = [
+      {
+        date: "2026-12-20",
+        hours: "4",
+        load: "Surcharge",
+        focus: "Ouverture exceptionnelle dimanche de décembre",
+        offHours: true,
+        justification: "Ouverture exceptionnelle des dimanches de décembre"
+      },
+      {
+        date: "2026-12-19",
+        hours: "9",
+        load: "Surcharge",
+        focus: "Journée magasin",
+        offHours: false,
+        justification: ""
+      },
+      {
+        date: "2026-12-18",
+        hours: "8",
+        load: "Surcharge",
+        focus: "Couverture d'un arrêt + travail de chez moi de 20h à 22h",
+        offHours: true,
+        justification: "Après 19h30 : travail de chez moi de 20h à 22h suite à la couverture d'un arrêt"
+      },
+      {
+        date: "2026-12-17",
+        hours: "10",
+        load: "Surcharge",
+        focus: "Intégration CDD",
+        offHours: false,
+        justification: ""
+      },
+      {
+        date: "2026-12-16",
+        hours: "0",
+        load: "Repos",
+        focus: "RH (Repos hebdomadaire)",
+        offHours: false,
+        justification: ""
+      },
+      {
+        date: "2026-12-15",
+        hours: "10",
+        load: "Surcharge",
+        focus: "Couverture rayon de 2 arrêts",
+        offHours: false,
+        justification: ""
+      },
+      {
+        date: "2026-12-14",
+        hours: "10",
+        load: "Surcharge",
+        focus: "Couverture rayon d'un arrêt",
+        offHours: false,
+        justification: ""
+      }
+    ];
+
+    let storageAvailable = true;
+    try {
+      const testKey = "__storage_test__";
+      localStorage.setItem(testKey, "1");
+      localStorage.removeItem(testKey);
+    } catch (e) {
+      storageAvailable = false;
+      document.getElementById("storageNotice").style.display = "block";
+    }
+
+    let memoryData = [...initialData];
+
+    function loadData() {
+      if (!storageAvailable) return memoryData;
+      try {
+        const saved = localStorage.getItem(KEY);
+        if (!saved) {
+          localStorage.setItem(KEY, JSON.stringify(initialData));
+          return [...initialData];
+        }
+        return JSON.parse(saved);
+      } catch (e) {
+        return memoryData;
+      }
+    }
+
+    function saveData(data) {
+      memoryData = data;
+      if (!storageAvailable) return;
+      try {
+        localStorage.setItem(KEY, JSON.stringify(data));
+      } catch (e) {}
+    }
+
+    function badgeClass(load) {
+      if (load === "Surcharge") return "badge-surcharge";
+      if (load === "Dense") return "badge-dense";
+      if (load === "Standard") return "badge-standard";
+      if (load === "Légère") return "badge-legere";
+      return "badge-repos";
+    }
+
+    function formatDateFR(iso) {
+      const [y, m, d] = iso.split("-");
+      const dateObj = new Date(Number(y), Number(m) - 1, Number(d));
+      return dateObj.toLocaleDateString("fr-FR", { weekday: "short", day: "2-digit", month: "short" });
+    }
+
+    const form = document.getElementById("form");
+    const dateInput = document.getElementById("date");
+    const hoursInput = document.getElementById("hours");
+    const loadInput = document.getElementById("load");
+    const focusInput = document.getElementById("focus");
+    const offHoursInput = document.getElementById("offHours");
+    const justifBlock = document.getElementById("justifBlock");
+    const justifInput = document.getElementById("justification");
+    const entriesEl = document.getElementById("entries");
+    const totalHoursEl = document.getElementById("totalHours");
+    const avgHoursEl = document.getElementById("avgHours");
+    const offHoursCountEl = document.getElementById("offHoursCount");
+
+    function updateJustifVisibility() {
+      const show = offHoursInput.checked;
+      justifBlock.style.display = show ? "block" : "none";
+      justifInput.required = show;
+    }
+
+    function autoDetectOffHours() {
+      if (!dateInput.value) return;
+      const [y, m, d] = dateInput.value.split("-");
+      const day = new Date(Number(y), Number(m) - 1, Number(d)).getDay(); // 0=dim, 3=mer
+      const hours = parseFloat(hoursInput.value) || 0;
+      if ((day === 0 || day === 3) && hours > 0) {
+        offHoursInput.checked = true;
+        updateJustifVisibility();
+      }
+    }
+
+    offHoursInput.addEventListener("change", updateJustifVisibility);
+    dateInput.addEventListener("change", autoDetectOffHours);
+    hoursInput.addEventListener("input", autoDetectOffHours);
+
+    function setToday() {
+      dateInput.valueAsDate = new Date();
+    }
+    setToday();
+
+    function render() {
+      const data = loadData().slice().sort((a, b) => b.date.localeCompare(a.date));
+      const total = data.reduce((sum, r) => sum + (parseFloat(r.hours) || 0), 0);
+      const workedDays = data.filter(r => (parseFloat(r.hours) || 0) > 0).length;
+      const avg = workedDays ? (total / workedDays) : 0;
+      const offCount = data.filter(r => r.offHours).length;
+
+      totalHoursEl.textContent = `${total.toLocaleString("fr-FR")} h`;
+      avgHoursEl.textContent = `${avg.toFixed(1).replace(".", ",")} h`;
+      offHoursCountEl.textContent = `${offCount} j`;
+
+      entriesEl.innerHTML = data.map((r) => `
+        <div class="entry ${r.offHours ? "is-offhours" : ""}">
+          <div class="entry-top">
+            <span class="entry-date">${formatDateFR(r.date)}</span>
+            <span class="entry-hours">${r.hours} h</span>
+          </div>
+          <div class="badges">
+            <span class="badge ${badgeClass(r.load)}">${r.load}</span>
+            ${r.offHours ? `<span class="badge badge-offhours">Hors horaires</span>` : ""}
+          </div>
+          <div class="entry-focus">${r.focus || "—"}</div>
+          ${r.offHours && r.justification ? `<div class="entry-justif"><strong>Justif. :</strong> ${r.justification}</div>` : ""}
+          <button type="button" class="entry-del" data-date="${r.date}" data-focus="${(r.focus || "").replace(/"/g, "&quot;")}">Supprimer</button>
+        </div>
+      `).join("");
+
+      entriesEl.querySelectorAll(".entry-del").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const d = btn.getAttribute("data-date");
+          const f = btn.getAttribute("data-focus");
+          const current = loadData();
+          const idx = current.findIndex(r => r.date === d && (r.focus || "") === f);
+          if (idx !== -1) {
+            current.splice(idx, 1);
+            saveData(current);
+            render();
+          }
+        });
+      });
+    }
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const data = loadData().slice();
+      data.unshift({
+        date: dateInput.value,
+        hours: hoursInput.value,
+        load: loadInput.value,
+        focus: focusInput.value.trim(),
+        offHours: offHoursInput.checked,
+        justification: offHoursInput.checked ? justifInput.value.trim() : ""
+      });
+      saveData(data);
+      render();
+      form.reset();
+      updateJustifVisibility();
+      setToday();
+    });
+
+    document.getElementById("exportCsv").addEventListener("click", () => {
+      const data = loadData().slice().sort((a, b) => a.date.localeCompare(b.date));
+      const csv = [
+        "date,heures,charge,contexte,hors_horaires,justification",
+        ...data.map(r =>
+          `${r.date},${r.hours},"${r.load}","${(r.focus || "").replace(/"/g, '""')}","${r.offHours ? "Oui" : "Non"}","${(r.justification || "").replace(/"/g, '""')}"`
+        )
+      ].join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "reporting_heures.csv";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
+
+    render();
+  </script>
+</body>
+</html>
